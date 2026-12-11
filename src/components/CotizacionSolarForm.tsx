@@ -3,6 +3,11 @@
 import { useState, FormEvent } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useSearchParams } from "next/navigation";
+import {
+  PROVINCIAS_COBERTURA_SOLAR,
+  MENSAJE_FUERA_DE_COBERTURA_SOLAR,
+  esProvinciaConCoberturaSolar,
+} from "@/utils/coberturaSolar";
 
 export default function CotizacionSolarForm() {
   const searchParams = useSearchParams();
@@ -22,6 +27,7 @@ export default function CotizacionSolarForm() {
     Nombre: "",
     Cédula: "",
     Teléfono: "",
+    Provincia: "",
     Dirección: "",
     Servicio: opcion_preseleccionada,
     Anos: ""
@@ -33,6 +39,13 @@ export default function CotizacionSolarForm() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    if (!esProvinciaConCoberturaSolar(formData.Provincia)) {
+      setErrorMessage(MENSAJE_FUERA_DE_COBERTURA_SOLAR);
+      setStatus("error");
+      setTimeout(() => setStatus("idle"), 5000);
+      return;
+    }
     
     if (!turnstileToken) {
       setErrorMessage('Por favor, marque la casilla de seguridad antes de enviar la cotización.');
@@ -55,7 +68,7 @@ export default function CotizacionSolarForm() {
       if (data.success) {
         setStatus("success");
         setFormData({
-          Nombre: "", Cédula: "", Teléfono: "", Dirección: "", Servicio: "", Anos: ""
+          Nombre: "", Cédula: "", Teléfono: "", Provincia: "", Dirección: "", Servicio: "", Anos: ""
         });
         
         setTimeout(() => setStatus("idle"), 5000);
@@ -102,8 +115,26 @@ export default function CotizacionSolarForm() {
             </div>
           </div>
           
-          <div className="w-full">
-            <input type="tel" value={formData.Teléfono} onChange={e => setFormData({...formData, Teléfono: e.target.value})} className="w-full p-4 bg-[#111111] border border-gray-700 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all shadow-inner placeholder-gray-500 font-medium rounded" placeholder="Teléfono*" required />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <input type="tel" value={formData.Teléfono} onChange={e => setFormData({...formData, Teléfono: e.target.value})} className="w-full p-4 bg-[#111111] border border-gray-700 text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all shadow-inner placeholder-gray-500 font-medium rounded" placeholder="Teléfono*" required />
+            </div>
+            <div>
+              <select
+                aria-label="Provincia"
+                value={formData.Provincia}
+                onChange={e => setFormData({...formData, Provincia: e.target.value})}
+                className={`w-full p-4 bg-[#111111] border border-gray-700 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all shadow-inner appearance-none cursor-pointer font-medium rounded ${formData.Provincia ? 'text-white' : 'text-gray-500'}`}
+                required
+              >
+                <option value="" disabled>Provincia*</option>
+                {PROVINCIAS_COBERTURA_SOLAR.map((prov) => (
+                  <option key={prov} value={prov} className="bg-[#111111] text-white">
+                    {prov}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div>

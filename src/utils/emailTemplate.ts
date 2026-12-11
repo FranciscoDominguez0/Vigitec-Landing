@@ -3,6 +3,7 @@ import { DatosFinanciamiento } from "./financiamiento";
 export interface DatosCliente {
   nombre: string;
   cedula: string;
+  provincia?: string;
   direccion: string;
   telefono: string;
 }
@@ -65,6 +66,7 @@ export function generarTemplateCorreo(cliente: DatosCliente, servicio: string, f
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
         <tr><td style="padding: 10px; border-bottom: 1px solid #ddd; width: 40%;"><strong>Nombre:</strong></td><td style="padding: 10px; border-bottom: 1px solid #ddd;">${cliente.nombre}</td></tr>
         <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>C&eacute;dula / RUC:</strong></td><td style="padding: 10px; border-bottom: 1px solid #ddd;">${cliente.cedula}</td></tr>
+        ${cliente.provincia ? `<tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Provincia:</strong></td><td style="padding: 10px; border-bottom: 1px solid #ddd;">${cliente.provincia}</td></tr>` : ''}
         <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Direcci&oacute;n:</strong></td><td style="padding: 10px; border-bottom: 1px solid #ddd;">${cliente.direccion}</td></tr>
         <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Tel&eacute;fono:</strong></td><td style="padding: 10px; border-bottom: 1px solid #ddd;">${cliente.telefono}</td></tr>
       </table>

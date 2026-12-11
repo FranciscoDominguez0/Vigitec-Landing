@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { calcularFinanciamiento } from '@/utils/financiamiento';
 import { generarTemplateCorreo } from '@/utils/emailTemplate';
+import {
+  esProvinciaConCoberturaSolar,
+  MENSAJE_FUERA_DE_COBERTURA_SOLAR,
+} from '@/utils/coberturaSolar';
 
 export async function POST(req: Request) {
   try {
@@ -19,12 +23,20 @@ export async function POST(req: Request) {
       nombre: (body.Nombre || '').trim(),
       cedula: (body.Cedula || body.cedula || body['Cédula'] || '').trim(),
       telefono: (body.Telefono || body.telefono || body['Teléfono'] || '').trim(),
+      provincia: (body.Provincia || body.provincia || '').trim(),
       direccion: (body.Direccion || body.direccion || body['Dirección'] || '').trim()
     };
     
     const servicio = (body.Servicio || '').trim();
     const anos = parseInt(body.Anos || '0', 10);
     const turnstileResponse = body['cf-turnstile-response'] || '';
+
+    if (!esProvinciaConCoberturaSolar(cliente.provincia)) {
+      return NextResponse.json(
+        { success: false, message: MENSAJE_FUERA_DE_COBERTURA_SOLAR },
+        { status: 400 }
+      );
+    }
 
     if (!turnstileResponse) {
       return NextResponse.json({ success: false, message: 'Por favor, complete el desafío de seguridad.' });
@@ -51,14 +63,14 @@ export async function POST(req: Request) {
     const htmlMensaje = generarTemplateCorreo(cliente, servicio, finanzas);
     
     const correoDestino = process.env.SMTP_DESTINATION || 'dominguezf225@gmail.com';
-    const asunto = 'Vigi-Solar - Nueva Solicitud de Cotizacion';
+    const asunto = `Vigi-Solar - Nueva Solicitud (${cliente.provincia})`;
 
     const result = await resend.emails.send({
       from: 'Vigitec Web <onboarding@resend.dev>',
       to: correoDestino,
       subject: asunto,
       html: htmlMensaje,
-      text: `NUEVA SOLICITUD - Nombre: ${cliente.nombre} | Telefono: ${cliente.telefono} | Interes: ${servicio}. Favor contactar al cliente.`
+      text: `NUEVA SOLICITUD - Nombre: ${cliente.nombre} | Provincia: ${cliente.provincia} | Direccion: ${cliente.direccion} | Telefono: ${cliente.telefono} | Interes: ${servicio}. Favor contactar al cliente.`
     });
 
     if (result.error) {

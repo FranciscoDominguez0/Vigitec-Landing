@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Script from "next/script";
 import { Metadata } from 'next';
 import CotizacionSolarForm from "@/components/CotizacionSolarForm";
 
